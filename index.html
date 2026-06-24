@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="엑셀 파일을 업로드하고 표, 검색, 필터, 정렬, 차트로 데이터를 탐색하는 웹앱입니다.">
+  <title>Excel Table Viewer MVP</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">EXCEL TABLE VIEWER</p>
+        <h1>소규모 상가 공실률 현황</h1>
+        <p class="subtitle">업로드한 파일을 바로 표로 보고, 검색과 컬럼 필터, 정렬, 차트로 공실률 흐름을 빠르게 확인할 수 있습니다.</p>
+      </div>
+      <div class="hero-metrics" aria-label="요약 정보">
+        <article class="metric">
+          <span class="metric-label">상태</span>
+          <strong id="statusText">대기 중</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">행 수</span>
+          <strong id="dataCount">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">컬럼 수</span>
+          <strong id="columnCount">0</strong>
+        </article>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="데이터 도구">
+      <label class="upload-box" for="excelFile">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <span class="upload-copy">
+          <strong>Excel 파일 업로드</strong>
+          <small>.xlsx, .xls, .csv 모두 지원합니다</small>
+        </span>
+        <span class="file-button">파일 선택</span>
+        <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" hidden>
+      </label>
+      <div class="toolbar">
+        <label class="search-field" for="searchInput">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="전체 컬럼 검색" disabled>
+        </label>
+        <button id="resetButton" class="reset-button" type="button" disabled>필터 초기화</button>
+      </div>
+    </section>
+
+    <section class="filters-card" aria-labelledby="filtersTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-label">COLUMN FILTERS</p>
+          <h2 id="filtersTitle">컬럼별 필터</h2>
+        </div>
+        <p class="section-note">선택된 조건은 모두 동시에 적용됩니다.</p>
+      </div>
+      <div id="filtersContainer" class="filters-grid"></div>
+    </section>
+
+    <section class="table-card" aria-labelledby="tableTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-label">DATA PREVIEW</p>
+          <h2 id="tableTitle">업로드한 데이터</h2>
+        </div>
+        <div class="table-meta">
+          <span id="resultCount">0 rows</span>
+          <span class="table-source" id="sourceName">샘플 데이터 없음</span>
+        </div>
+      </div>
+      <div id="tableContainer" class="table-container">
+        <div class="empty-state">
+          <div class="sheet-illustration" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <h3>데이터를 불러오는 중입니다</h3>
+          <p>Excel 파일을 업로드하면 이곳에 표가 표시됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-card" aria-labelledby="chartTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-label">DATA CHART</p>
+          <h2 id="chartTitle">차트 미리보기</h2>
+        </div>
+        <p class="section-note">전체 상위지역 추이와 선택한 상위지역의 고위험 하위지역을 각각 확인할 수 있습니다.</p>
+      </div>
+      <div class="chart-grid">
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>1. 전체 상위지역 시계열</h3>
+            <p>각 상위지역의 분기별 공실률 평균 추이입니다.</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartAllCanvas" height="120"></canvas>
+            <div id="chartAllEmpty" class="empty-state chart-empty">
+              <h3>차트를 만들 수 없습니다</h3>
+              <p>공실률 분기 데이터가 필요합니다.</p>
+            </div>
+          </div>
+        </article>
+        <article class="chart-panel">
+          <div class="chart-panel-head">
+            <h3>2. 선택 상위지역 고위험 하위지역</h3>
+            <p>선택한 상위지역에서 평균이 2배 이상 높은 하위지역만 보여줍니다.</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartRiskCanvas" height="120"></canvas>
+            <div id="chartRiskEmpty" class="empty-state chart-empty">
+              <h3>상위지역을 선택해 주세요</h3>
+              <p>필터에서 상위지역을 고르면 해당 하위지역만 분석합니다.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="insight-card" aria-labelledby="insightTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-label">PERSONA INSIGHT</p>
+          <h2 id="insightTitle">AI 인사이트</h2>
+        </div>
+        <p class="section-note">Gemini API로 차트와 데이터를 해석해 페르소나 관점의 인사이트를 생성합니다.</p>
+      </div>
+      <div class="insight-controls">
+        <label>
+          <span>Gemini API Key</span>
+          <input id="geminiApiKey" type="password" placeholder="AIza..." autocomplete="off">
+        </label>
+        <label>
+          <span>모델</span>
+          <select id="geminiModel">
+            <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash</option>
+            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+          </select>
+        </label>
+        <label>
+          <span>직접 입력</span>
+          <input id="geminiModelCustom" type="text" placeholder="예: gemini-2.5-pro">
+        </label>
+        <button id="insightButton" class="insight-button" type="button">인사이트 받기</button>
+      </div>
+      <div class="insight-output">
+        <div id="insightStatus" class="insight-status">차트 분석 후 인사이트를 요청하세요.</div>
+        <pre id="insightResult" class="insight-result">아직 생성된 인사이트가 없습니다.</pre>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
